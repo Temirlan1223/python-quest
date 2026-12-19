@@ -1,5 +1,5 @@
 import './scene.js'
-import q from './data.js'
+import q from './data.js?v=3'
 import {ico,pixel} from './icons.js'
 const $=s=>document.querySelector(s),view=$('#view'),pop=$('#popup')
 const store='questLab.1',s={lang:'ru',theme:'dark',sound:false,answers:{},checked:{},stars:{},at:0,list:false,seed:Math.random()*1e7|0}
@@ -7,7 +7,7 @@ try{Object.assign(s,JSON.parse(localStorage.getItem(store)))}catch{}
 let page='home',ids=[],pos=0,seen=new Set(),audio,timer
 const t=(a,b)=>s.lang==='ru'?a:b,all=q.map((_,i)=>i),block=i=>Math.floor(i/25),subset=b=>all.slice(25*b,25*b+25)
 const retry=new Set()
-const done=i=>s.answers[i]!=null&&!retry.has(i),ok=i=>q[i].correct.includes(s.answers[i]),wrong=i=>done(i)&&!ok(i)&&s.checked[i]
+const done=i=>s.answers[i]!=null&&!retry.has(i),ok=i=>q[i].correct[0]===s.answers[i],wrong=i=>done(i)&&!ok(i)&&s.checked[i]
 const escape=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const save=()=>{try{localStorage.setItem(store,JSON.stringify(s))}catch{}}
 const btn=(id,label,k='',cls='',title='')=>'<button data-do="'+id+'" class="'+cls+'" '+(title?'aria-label="'+title+'" title="'+title+'"':'')+'>'+(k?ico(k):'')+label+'</button>'
@@ -50,9 +50,9 @@ function order(i){
 function card(i){
  const d=q[i],a=d[s.lang],reveal=seen.has(i)||(s.checked[i]&&!retry.has(i))
  return '<article id="q'+i+'"><div class="between"><b>'+t('Вопрос ','Сұрақ ')+(i+1)+'</b><div class="row">'+btn('hint'+i,t('Подсказка','Көмек'),'hint',seen.has(i)?'on':'')+icon('fav'+i,'star',t('В избранное','Таңдаулыға қосу'),s.stars[i]?'fav':'')+'</div></div><h3>'+escape(a[0])+'</h3>'+(d.image?'<button class="pic" data-do="zoom'+i+'"><img src="'+d.image+'" alt="'+t('Увеличить код','Кодты үлкейту')+'"></button>':'')+order(i).map((j,k)=>{
- const picked=done(i)&&s.answers[i]===j,good=d.correct.includes(j)
+ const picked=done(i)&&s.answers[i]===j,good=d.correct[0]===j
  return '<button aria-pressed="'+picked+'" data-do="pick'+i+'-'+j+'" class="answer '+(reveal&&good?'good':picked?reveal?'bad':'chosen':'')+'"><kbd>'+('ABCDE'[k])+'</kbd><span>'+escape(a[j+1])+'</span>'+(reveal&&good?ico('check'):picked&&reveal?ico('close'):'')+'</button>'
- }).join('')+'</article>'
+ }).join('')+(reveal&&d.note?'<p class="answer-note">'+escape(d.note[s.lang])+'</p>':'')+'</article>'
 }
 function stats(){
  const n=ids.filter(done).length,checked=ids.every(i=>done(i)&&s.checked[i]),score=ids.filter(i=>done(i)&&ok(i)).length

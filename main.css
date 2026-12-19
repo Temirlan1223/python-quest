@@ -118,3 +118,5 @@ article,#stats{padding:15px;margin-top:12px}h3{font-size:1.1rem}.work .answer{fo
  .work.single #cards{min-height:calc(100svh - 104px);scroll-margin-top:12px;animation:none}
  .work.single #cards article{animation:enter .25s}
 }
+
+.answer-note{margin:12px 0 0;padding:12px 14px;border:1px solid currentColor;border-radius:12px;font-size:.9rem;line-height:1.55;opacity:.88}
