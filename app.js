@@ -1,0 +1,158 @@
+import './scene.js'
+import q from './data.js'
+import {ico,pixel} from './icons.js'
+const $=s=>document.querySelector(s),view=$('#view'),pop=$('#popup')
+const store='questLab.1',s={lang:'ru',theme:'dark',sound:false,answers:{},checked:{},stars:{},at:0,list:false,seed:Math.random()*1e7|0}
+try{Object.assign(s,JSON.parse(localStorage.getItem(store)))}catch{}
+let page='home',ids=[],pos=0,seen=new Set(),audio,timer
+const t=(a,b)=>s.lang==='ru'?a:b,all=q.map((_,i)=>i),block=i=>Math.floor(i/25),subset=b=>all.slice(25*b,25*b+25)
+const retry=new Set()
+const done=i=>s.answers[i]!=null&&!retry.has(i),ok=i=>q[i].correct.includes(s.answers[i]),wrong=i=>done(i)&&!ok(i)&&s.checked[i]
+const escape=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const save=()=>{try{localStorage.setItem(store,JSON.stringify(s))}catch{}}
+const btn=(id,label,k='',cls='',title='')=>'<button data-do="'+id+'" class="'+cls+'" '+(title?'aria-label="'+title+'" title="'+title+'"':'')+'>'+(k?ico(k):'')+label+'</button>'
+const icon=(id,k,title,cls='')=>btn(id,'',k,'icon '+cls,title)
+const bar=(a,b)=>'<div class="bar"><i style="width:'+100*a/b+'%"></i></div>'
+const level=b=>t('Уровень ','Деңгей ')+String(b+1).padStart(2,'0')
+const range=a=>(a[0]+1)+' – '+(a.at(-1)+1)
+function sound(win){
+ if(!s.sound)return
+ try{audio??=new AudioContext()
+ const now=audio.currentTime
+ ;(win?[523,659,784]:[360]).forEach((v,j)=>{
+ const o=audio.createOscillator(),g=audio.createGain(),at=now+j*.073
+ o.type='triangle';o.frequency.value=v;g.gain.setValueAtTime(.09,at);g.gain.exponentialRampToValueAtTime(.001,at+.2)
+ o.connect(g).connect(audio.destination);o.start(at);o.stop(at+.21)
+ })}catch{}
+}
+function toast(msg){
+ $('#flash').textContent=msg;$('#flash').className='show'
+ clearTimeout(timer);timer=setTimeout(()=>$('#flash').className='',2100)
+}
+function header(){
+ document.documentElement.lang=s.lang
+ document.documentElement.dataset.theme=s.theme
+ $('#tools').innerHTML=icon('sound',s.sound?'sound':'mute',t('Звук','Дыбыс'),s.sound?'on':'')+icon('theme',s.theme==='dark'?'sun':'moon',t('Сменить тему','Түсті өзгерту'))+'<div class="switch">'+btn('ru','РУС','',s.lang==='ru'?'on':'')+btn('kk','ҚАЗ','',s.lang==='kk'?'on':'')+'</div>'
+}
+function home(){
+ const total=all.filter(done).length,errors=all.filter(wrong).length,stars=all.filter(i=>s.stars[i]).length
+ $('#intro').innerHTML='<div class="tag"><i></i>'+t('ТРЕНАЖЁР ПО PYTHON','PYTHON ЖАТТЫҒУЛАРЫ')+'</div><h1>Python <em>Quest</em></h1><p>'+t('298 вопросов · 12 уровней · 2 языка','298 сұрақ · 12 деңгей · 2 тіл')+'</p><div class="row">'+btn('start',total?t('Продолжить','Жалғастыру'):t('Начать','Бастау'),'play','primary')+btn('random',t('Случайный','Кездейсоқ'),'shuffle','glass')+'</div>'
+ view.innerHTML='<section class="progress"><div><div class="between"><strong>'+t('Мой прогресс','Менің нәтижем')+'</strong><b>'+total+' <small>/ 298</small></b></div>'+bar(total,298)+'</div><div class="row">'+btn('stars',t('Избранное','Таңдаулы')+' <span>'+stars+'</span>','star')+btn('errors',t('Ошибки','Қателер')+' <span>'+errors+'</span>','reset')+'</div></section><div class="between heading"><h2>'+t('Выбери уровень','Деңгейді таңда')+'</h2><small>'+t('По 25 вопросов','25 сұрақтан')+'</small></div><div class="levels">'+Array.from({length:12},(_,b)=>{
+ const a=subset(b),n=a.filter(done).length
+ return '<button data-do="level'+b+'" style="--delay:'+b*30+'ms" class="level '+(n===a.length?'complete':block(s.at)===b?'current':'')+'">'+pixel(b)+'<div><div class="between"><strong>'+level(b)+'</strong>'+(n===a.length?ico('check'):'')+'</div><div class="between"><small>№ '+range(a)+'</small><small>'+n+'/'+a.length+'</small></div></div>'+bar(n,a.length)+'</button>'
+ }).join('')+'</div><footer>'+t('Прогресс сохраняется в этом браузере','Нәтиже осы браузерде сақталады')+'</footer>'
+}
+function order(i){
+ let v=s.seed+i*435991,a=[0,1,2,3,4]
+ for(let n=4;n>0;n--){v=(Math.imul(1664525,v)+1013904223)>>>0;let k=Math.floor(v/4294967296*(n+1));[a[n],a[k]]=[a[k],a[n]]}
+ return a
+}
+function card(i){
+ const d=q[i],a=d[s.lang],reveal=seen.has(i)||(s.checked[i]&&!retry.has(i))
+ return '<article id="q'+i+'"><div class="between"><b>'+t('Вопрос ','Сұрақ ')+(i+1)+'</b><div class="row">'+btn('hint'+i,t('Подсказка','Көмек'),'hint',seen.has(i)?'on':'')+icon('fav'+i,'star',t('В избранное','Таңдаулыға қосу'),s.stars[i]?'fav':'')+'</div></div><h3>'+escape(a[0])+'</h3>'+(d.image?'<button class="pic" data-do="zoom'+i+'"><img src="'+d.image+'" alt="'+t('Увеличить код','Кодты үлкейту')+'"></button>':'')+order(i).map((j,k)=>{
+ const picked=done(i)&&s.answers[i]===j,good=d.correct.includes(j)
+ return '<button aria-pressed="'+picked+'" data-do="pick'+i+'-'+j+'" class="answer '+(reveal&&good?'good':picked?reveal?'bad':'chosen':'')+'"><kbd>'+('ABCDE'[k])+'</kbd><span>'+escape(a[j+1])+'</span>'+(reveal&&good?ico('check'):picked&&reveal?ico('close'):'')+'</button>'
+ }).join('')+'</article>'
+}
+function stats(){
+ const n=ids.filter(done).length,checked=ids.every(i=>done(i)&&s.checked[i]),score=ids.filter(i=>done(i)&&ok(i)).length
+ $('#stats').innerHTML='<div class="between"><strong>'+(page==='stars'?t('Избранное','Таңдаулы'):page==='errors'?t('Повтор ошибок','Қателермен жұмыс'):level(block(ids[0])))+'</strong><b>'+n+' / '+ids.length+'</b></div>'+bar(n,ids.length)+'<div class="numbers">'+ids.map((i,j)=>btn('jump'+j,i+1,'',(s.checked[i]&&done(i)?ok(i)?'good':'bad':done(i)?'chosen':'')+(j===pos?' now':''))).join('')+'</div>'+(checked?'<div class="score">'+t('Верно ','Дұрыс ')+score+' / '+ids.length+' · '+Math.round(score*100/ids.length)+'%</div>':'')
+}
+function quiz(){
+ view.innerHTML='<section class="work"><div class="between"><div class="row">'+btn('home',t('Уровни','Деңгейлер'),'grid')+icon('random','shuffle',t('Случайный вопрос','Кездейсоқ сұрақ'))+'</div><div class="row">'+btn('mode',s.list?t('Карточки','Карточкалар'):t('Список','Тізім'),s.list?'grid':'list')+icon('reset','reset',t('Сбросить ответы','Жауаптарды өшіру'))+'</div></div><div id="stats"></div><div id="cards">'+(s.list?ids:[ids[pos]]).map(card).join('')+'</div><nav>'+(!s.list&&pos?btn('back',t('Назад','Артқа')):'')+btn('check',t('Проверить','Тексеру'),'check')+btn('next',s.list?t('К пропуску','Бос сұрақ'):pos<ids.length-1?t('Далее','Келесі'):page==='level'&&ids.at(-1)<297?t('Следующий уровень','Келесі деңгей'):t('Уровни','Деңгейлер'),'','primary')+'</nav></section>'
+ stats()
+}
+function render(){
+ header()
+ $('#hero').hidden=page!=='home'
+ if(page==='home')home();else quiz()
+ save()
+}
+function jump(n){
+ pos=n;s.at=ids[pos];render()
+ if(s.list)$('#q'+s.at).scrollIntoView({block:'start'})
+ else scrollTo(0,0)
+}
+function openSet(type,rows,i){
+ if(!rows.length)return toast(type==='errors'?t('После проверки здесь появятся ошибки','Тексергеннен кейін қателер осында шығады'):t('Нажми на звезду у вопроса','Сұрақ жанындағы жұлдызды бас'))
+ if(type!=='errors')retry.clear()
+ page=type;ids=rows;jump(Math.max(0,rows.indexOf(i)))
+}
+function review(rows){
+ rows.forEach(j=>{retry.add(j);seen.delete(j)})
+ openSet('errors',rows)
+}
+function start(i){openSet('level',subset(block(i)),i)}
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ for(let i=0;i<42;i++){
+ const e=document.createElement('i');e.className='spark';document.body.append(e)
+ e.style.background=['#59efbb','#ffac5b','#bd96ff'][i%3]
+ e.animate([{transform:'translate(0,0)'},{transform:'translate('+(Math.random()-.5)*95+'vw,-'+(Math.random()*40+40)+'vh) rotate(320deg)',offset:.48},{transform:'translate('+(Math.random()-.5)*120+'vw,35vh) rotate(630deg)',opacity:0}],{duration:1100+Math.random()*700}).onfinish=()=>e.remove()
+ }
+}
+function refresh(i){
+ const el=$('#q'+i)
+ el.outerHTML=card(i)
+ stats();save()
+}
+function action(id){
+ const [key,a,b]=id.match(/[a-z]+|\d+/g),i=Number(a)
+ if(key==='home'){retry.clear();page='home';render();scrollTo(0,0);return}
+ if(key==='ru'||key==='kk'){s.lang=key;const old=$('#q'+s.at)?.getBoundingClientRect().top;render();if(s.list&&page!=='home')scrollBy(0,$('#q'+s.at).getBoundingClientRect().top-old);return}
+ if(key==='theme'){s.theme=s.theme==='dark'?'light':'dark';header();save();return}
+ if(key==='sound'){s.sound=!s.sound;sound(true);header();save();return}
+ if(key==='start')return start(done(s.at)?all.slice(s.at).find(j=>!done(j))??all.find(j=>!done(j))??s.at:s.at)
+ if(key==='random')return start(Math.floor(Math.random()*298))
+ if(key==='level')return start(subset(i).find(j=>!done(j))??i*25)
+ if(key==='stars')return openSet(key,all.filter(j=>s.stars[j]))
+ if(key==='errors')return review(all.filter(wrong))
+ if(key==='mode'){s.list=!s.list;return jump(pos)}
+ if(key==='jump')return jump(i)
+ if(key==='back'&&pos)return jump(pos-1)
+ if(key==='next'){
+ if(s.list){const j=ids.findIndex(k=>!done(k));return j<0?action('check'):jump(j)}
+ if(pos+1<ids.length)return jump(pos+1)
+ if(!ids.every(j=>done(j)&&s.checked[j]))return action('check')
+ return page==='level'&&ids.at(-1)<297?start(ids.at(-1)+1):action('home')
+ }
+ if(key==='pick'){
+ const first=!done(i);pos=ids.indexOf(i);s.at=i;retry.delete(i);s.answers[i]=+b
+ if(page==='errors'&&ok(i))sound(true);else sound(false)
+ refresh(i)
+ const el=$('[data-do="'+id+'"]')
+ el.classList.add('pop');el.focus({preventScroll:true})
+ if(first&&ids.every(done))toast(t('Все ответы выбраны. Проверь результат!','Барлық жауап таңдалды. Тексер!'))
+ return
+ }
+ if(key==='hint'){if(seen.has(i))seen.delete(i);else seen.add(i);return refresh(i)}
+ if(key==='fav'){s.stars[i]=!s.stars[i];return refresh(i)}
+ if(key==='zoom'){
+ pop.innerHTML='<img src="'+q[i].image+'" alt="Python">'+btn('close',t('Закрыть','Жабу'),'close');pop.showModal();return
+ }
+ if(key==='close'){pop.close();return}
+ if(key==='reset'){
+ pop.innerHTML='<p>'+t('Сбросить ответы в текущем наборе?','Осы жинақтағы жауаптарды өшіру керек пе?')+'</p><div class="row">'+btn('close',t('Отмена','Бас тарту'))+btn('confirm',t('Сбросить','Өшіру'),'reset')+'</div>';pop.showModal();return
+ }
+ if(key==='confirm'){pop.close();retry.clear();ids.forEach(j=>{delete s.answers[j];delete s.checked[j];seen.delete(j)});return jump(0)}
+ if(key==='check'){
+ ids.forEach(j=>{if(done(j))s.checked[j]=true})
+ const count=ids.filter(i=>done(i)&&ok(i)).length,n=ids.filter(done).length
+ if(!n)return toast(t('Сначала выбери ответ','Алдымен жауап таңда'))
+ if(count>=ids.length*.7){confetti();sound(true)}
+ render()
+ pop.innerHTML='<h2>'+t('Результат','Нәтиже')+'</h2><h3>'+count+' / '+ids.length+' · '+Math.round(count*100/ids.length)+'%</h3><p>'+t('Ошибки','Қателер')+' · '+(n-count)+' &nbsp; '+t('Пропущено','Жауапсыз')+' · '+(ids.length-n)+'</p><div class="row">'+btn('close',t('Закрыть','Жабу'))+(n>count?btn('retry',t('Повторить ошибки','Қайталау'),'reset','primary'):'')+(n<ids.length?btn('skip',t('К пропуску','Бос сұрақ')):'')+'</div>';pop.showModal();return
+ }
+ if(key==='skip'){pop.close();return jump(ids.findIndex(j=>!done(j)))}
+ if(key==='retry'){pop.close();review(ids.filter(wrong))}
+}
+$('#home').dataset.do='home'
+document.addEventListener('click',e=>{const el=e.target.closest('[data-do]');if(el)action(el.dataset.do)})
+document.addEventListener('keydown',e=>{
+ if(page==='home'||pop.open||e.altKey||e.ctrlKey||e.metaKey)return
+ if(!s.list&&/^[1-5]$/.test(e.key))$('#cards').querySelectorAll('.answer')[+e.key-1].click()
+ if(e.key==='Escape')action('home')
+ if(!s.list&&e.key==='ArrowRight')action('next')
+ if(!s.list&&e.key==='ArrowLeft')action('back')
+})
+render()
