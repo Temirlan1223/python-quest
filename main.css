@@ -112,3 +112,9 @@ article,#stats{padding:15px;margin-top:12px}h3{font-size:1.1rem}.work .answer{fo
 .work nav{flex-wrap:wrap}
 }
 @media(min-width:381px) and (max-width:440px){#intro button{padding:0 10px}}
+
+/* Keep the question and navigation in view during mobile card transitions. */
+@media(max-width:680px){
+ .work.single #cards{min-height:calc(100svh - 104px);scroll-margin-top:12px;animation:none}
+ .work.single #cards article{animation:enter .25s}
+}

@@ -59,7 +59,7 @@ function stats(){
  $('#stats').innerHTML='<div class="between"><strong>'+(page==='stars'?t('Избранное','Таңдаулы'):page==='errors'?t('Повтор ошибок','Қателермен жұмыс'):level(block(ids[0])))+'</strong><b>'+n+' / '+ids.length+'</b></div>'+bar(n,ids.length)+'<div class="numbers">'+ids.map((i,j)=>btn('jump'+j,i+1,'',(s.checked[i]&&done(i)?ok(i)?'good':'bad':done(i)?'chosen':'')+(j===pos?' now':''))).join('')+'</div>'+(checked?'<div class="score">'+t('Верно ','Дұрыс ')+score+' / '+ids.length+' · '+Math.round(score*100/ids.length)+'%</div>':'')
 }
 function quiz(){
- view.innerHTML='<section class="work"><div class="between"><div class="row">'+btn('home',t('Уровни','Деңгейлер'),'grid')+icon('random','shuffle',t('Случайный вопрос','Кездейсоқ сұрақ'))+'</div><div class="row">'+btn('mode',s.list?t('Карточки','Карточкалар'):t('Список','Тізім'),s.list?'grid':'list')+icon('reset','reset',t('Сбросить ответы','Жауаптарды өшіру'))+'</div></div><div id="stats"></div><div id="cards">'+(s.list?ids:[ids[pos]]).map(card).join('')+'</div><nav>'+(!s.list&&pos?btn('back',t('Назад','Артқа')):'')+btn('check',t('Проверить','Тексеру'),'check')+btn('next',s.list?t('К пропуску','Бос сұрақ'):pos<ids.length-1?t('Далее','Келесі'):page==='level'&&ids.at(-1)<297?t('Следующий уровень','Келесі деңгей'):t('Уровни','Деңгейлер'),'','primary')+'</nav></section>'
+ view.innerHTML='<section class="work '+(s.list?'':'single')+'"><div class="between"><div class="row">'+btn('home',t('Уровни','Деңгейлер'),'grid')+icon('random','shuffle',t('Случайный вопрос','Кездейсоқ сұрақ'))+'</div><div class="row">'+btn('mode',s.list?t('Карточки','Карточкалар'):t('Список','Тізім'),s.list?'grid':'list')+icon('reset','reset',t('Сбросить ответы','Жауаптарды өшіру'))+'</div></div><div id="stats"></div><div id="cards">'+(s.list?ids:[ids[pos]]).map(card).join('')+'</div><nav>'+(!s.list&&pos?btn('back',t('Назад','Артқа')):'')+btn('check',t('Проверить','Тексеру'),'check')+btn('next',s.list?t('К пропуску','Бос сұрақ'):pos<ids.length-1?t('Далее','Келесі'):page==='level'&&ids.at(-1)<297?t('Следующий уровень','Келесі деңгей'):t('Уровни','Деңгейлер'),'','primary')+'</nav></section>'
  stats()
 }
 function render(){
@@ -70,7 +70,8 @@ function render(){
 }
 function jump(n){
  pos=n;s.at=ids[pos];render()
- if(s.list)$('#q'+s.at).scrollIntoView({block:'start'})
+ if(s.list)$('#q'+s.at).scrollIntoView({block:'start',behavior:'instant'})
+ else if(matchMedia('(max-width: 680px)').matches)$('#cards').scrollIntoView({block:'start',behavior:'instant'})
  else scrollTo(0,0)
 }
 function openSet(type,rows,i){
