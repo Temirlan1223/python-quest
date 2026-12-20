@@ -1,5 +1,5 @@
 const cv=document.querySelector('#world'),c=cv.getContext('2d')
-export const media={get matches(){return localStorage.getItem('questMotion')==='off'||(innerWidth<=680&&matchMedia('(prefers-reduced-motion: reduce)').matches)}}
+export const media={get matches(){return localStorage.getItem('questMotion.v2')==='off'}}
 window.addEventListener('questMotion',()=>{if(!media.matches&&!running){running=true;requestAnimationFrame(frame)}})
 let running=!media.matches
 let seed=42

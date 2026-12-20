@@ -1,4 +1,4 @@
-import {media} from './scene.js?v=4'
+import {media} from './scene.js?v=5'
 import q from './data.js?v=3'
 import {ico,pixel} from './icons.js'
 const $=s=>document.querySelector(s),view=$('#view'),pop=$('#popup')
@@ -75,7 +75,7 @@ async function jump(n){
  const slide=old&&!s.list&&!media.matches&&n!==pos
  if(slide){
  sliding=true
- await old.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX('+(-dir*Math.min(innerWidth*.14,128))+'px) scale(.97)'}],{duration:295,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{})
+ await old.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX('+(-dir*Math.min(innerWidth*.14,128))+'px) scale(.97)'}],{duration:240,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{})
  }
  pos=n;s.at=ids[pos];render()
  if(s.list)$('#q'+s.at).scrollIntoView({block:'start',behavior:'instant'})
@@ -83,8 +83,8 @@ async function jump(n){
  else scrollTo(0,0)
  if(slide){
  const box=$('#cards')
- box.animate([{opacity:.05,transform:'translateX('+(dir*Math.min(innerWidth*.15,150))+'px) scale(.97)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.17,.8,.25,1)'})
- setTimeout(()=>sliding=false,280)
+ box.animate([{opacity:.05,transform:'translateX('+(dir*Math.min(innerWidth*.15,150))+'px) scale(.97)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.17,.8,.25,1)'})
+ setTimeout(()=>sliding=false,600)
  }
 }
 function openSet(type,rows,i){
@@ -113,7 +113,7 @@ function refresh(i){
 let sliding=false
 function action(id){
  if(sliding)return
- if(id==='motion'){localStorage.setItem('questMotion',media.matches?'on':'off');header();window.dispatchEvent(new Event('questMotion'));if(!media.matches)view.animate([{opacity:.2},{opacity:1}],400);return}
+ if(id==='motion'){localStorage.setItem('questMotion.v2',media.matches?'on':'off');header();window.dispatchEvent(new Event('questMotion'));if(!media.matches)view.animate([{opacity:.2},{opacity:1}],400);return}
  const [key,a,b]=id.match(/[a-z]+|\d+/g),i=Number(a)
  if(key==='home'){retry.clear();page='home';render();scrollTo(0,0);return}
  if(key==='ru'||key==='kk'){s.lang=key;const old=$('#q'+s.at)?.getBoundingClientRect().top;render();if(s.list&&page!=='home')scrollBy(0,$('#q'+s.at).getBoundingClientRect().top-old);return}
