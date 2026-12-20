@@ -9,7 +9,15 @@ const t=(a,b)=>s.lang==='ru'?a:b,all=q.map((_,i)=>i),block=i=>Math.floor(i/25),s
 const retry=new Set()
 const done=i=>s.answers[i]!=null&&!retry.has(i),ok=i=>q[i].correct[0]===s.answers[i],wrong=i=>done(i)&&!ok(i)&&s.checked[i]
 const escape=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const save=()=>{try{localStorage.setItem(store,JSON.stringify(s))}catch{}}
+const save=()=>{try{localStorage.setItem(store,JSON.stringify(normal?{...s,...normal}:s))}catch{}}
+let normal=null,mixRows=[]
+function leaveMix(){if(normal){Object.assign(s,normal);normal=null;seen.clear();retry.clear()}}
+function newMix(){
+ if(!normal)normal={answers:s.answers,checked:s.checked,at:s.at}
+ const pool=all.filter(i=>!mixRows.includes(i))
+ for(let j=pool.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[pool[j],pool[k]]=[pool[k],pool[j]]}
+ mixRows=pool.slice(0,25);s.answers={};s.checked={};seen.clear();retry.clear();page='mix';ids=mixRows;pos=0;jump(0)
+}
 const btn=(id,label,k='',cls='',title='')=>'<button data-do="'+id+'" class="'+cls+'" '+(title?'aria-label="'+title+'" title="'+title+'"':'')+'>'+(k?ico(k):'')+label+'</button>'
 const icon=(id,k,title,cls='')=>btn(id,'',k,'icon '+cls,title)
 const bar=(a,b)=>'<div class="bar"><i style="width:'+100*a/b+'%"></i></div>'
@@ -41,7 +49,7 @@ function home(){
  view.innerHTML='<section class="progress"><div><div class="between"><strong>'+t('Мой прогресс','Менің нәтижем')+'</strong><b>'+total+' <small>/ 298</small></b></div>'+bar(total,298)+'</div><div class="row">'+btn('stars',t('Избранное','Таңдаулы')+' <span>'+stars+'</span>','star')+btn('errors',t('Ошибки','Қателер')+' <span>'+errors+'</span>','reset')+'</div></section><div class="between heading"><h2>'+t('Выбери уровень','Деңгейді таңда')+'</h2><small>'+t('По 25 вопросов','25 сұрақтан')+'</small></div><div class="levels">'+Array.from({length:12},(_,b)=>{
  const a=subset(b),n=a.filter(done).length
  return '<button data-do="level'+b+'" style="--delay:'+b*30+'ms" class="level '+(n===a.length?'complete':block(s.at)===b?'current':'')+'">'+pixel(b)+'<div><div class="between"><strong>'+level(b)+'</strong>'+(n===a.length?ico('check'):'')+'</div><div class="between"><small>№ '+range(a)+'</small><small>'+n+'/'+a.length+'</small></div></div>'+bar(n,a.length)+'</button>'
- }).join('')+'</div><footer>'+t('Прогресс сохраняется в этом браузере','Нәтиже осы браузерде сақталады')+'</footer>'
+ }).join('')+'<button data-do="mix" class="level mix-level">'+pixel(11)+'<div><strong>'+level(12)+' ? '+t('????','??????')+'</strong><div><small>'+t('25 ????????? ????????','25 ????????? ?????')+'</small></div></div></button></div><footer>'+t('Прогресс сохраняется в этом браузере','Нәтиже осы браузерде сақталады')+'</footer>'
 }
 function order(i){
  let v=s.seed+i*435991,a=[0,1,2,3,4]
@@ -59,7 +67,7 @@ function stats(){
  const n=ids.filter(done).length,checked=ids.every(i=>done(i)&&s.checked[i]),score=ids.filter(i=>done(i)&&ok(i)).length
  const panel=$('#stats'),previous=panel.querySelector('.bar')
  const template=document.createElement('template')
- template.innerHTML='<div class="between"><strong>'+(page==='stars'?t('Избранное','Таңдаулы'):page==='errors'?t('Повтор ошибок','Қателермен жұмыс'):level(block(ids[0])))+'</strong><b>'+n+' / '+ids.length+'</b></div>'+bar(n,ids.length)+'<div class="numbers">'+ids.map((i,j)=>btn('jump'+j,i+1,'',(s.checked[i]&&done(i)?ok(i)?'good':'bad':done(i)?'chosen':'')+(j===pos?' now':''))).join('')+'</div>'+(checked?'<div class="score">'+t('Верно ','Дұрыс ')+score+' / '+ids.length+' · '+Math.round(score*100/ids.length)+'%</div>':'')
+ template.innerHTML='<div class="between"><strong>'+(page==='mix'?level(12)+' ? '+t('????','??????'):page==='stars'?t('Избранное','Таңдаулы'):page==='errors'?t('Повтор ошибок','Қателермен жұмыс'):level(block(ids[0])))+'</strong><b>'+n+' / '+ids.length+'</b></div>'+bar(n,ids.length)+'<div class="numbers">'+ids.map((i,j)=>btn('jump'+j,i+1,'',(s.checked[i]&&done(i)?ok(i)?'good':'bad':done(i)?'chosen':'')+(j===pos?' now':''))).join('')+'</div>'+(checked?'<div class="score">'+t('Верно ','Дұрыс ')+score+' / '+ids.length+' · '+Math.round(score*100/ids.length)+'%</div>':'')
  const incoming=template.content.querySelector('.bar')
  if(previous&&incoming){
   previous.firstElementChild.style.width=incoming.firstElementChild.style.width
@@ -123,11 +131,12 @@ function action(id){
  if(sliding)return
  if(id==='motion'){localStorage.setItem('questMotion.v2',media.matches?'on':'off');header();window.dispatchEvent(new Event('questMotion'));if(!media.matches)view.animate([{opacity:.2},{opacity:1}],400);return}
  const [key,a,b]=id.match(/[a-z]+|\d+/g),i=Number(a)
- if(key==='home'){retry.clear();page='home';render();scrollTo(0,0);return}
+ if(key==='home'){leaveMix();retry.clear();page='home';render();scrollTo(0,0);return}
  if(key==='ru'||key==='kk'){s.lang=key;const old=$('#q'+s.at)?.getBoundingClientRect().top;render();if(s.list&&page!=='home')scrollBy(0,$('#q'+s.at).getBoundingClientRect().top-old);return}
  if(key==='theme'){s.theme=s.theme==='dark'?'light':'dark';header();save();return}
  if(key==='sound'){s.sound=!s.sound;sound(true);header();save();return}
  if(key==='start')return start(done(s.at)?all.slice(s.at).find(j=>!done(j))??all.find(j=>!done(j))??s.at:s.at)
+ if(key==='mix')return newMix()
  if(key==='random')return start(Math.floor(Math.random()*298))
  if(key==='level')return start(subset(i).find(j=>!done(j))??i*25)
  if(key==='stars')return openSet(key,all.filter(j=>s.stars[j]))
@@ -174,7 +183,7 @@ function action(id){
  pop.innerHTML='<h2>'+t('Результат','Нәтиже')+'</h2><h3>'+count+' / '+ids.length+' · '+Math.round(count*100/ids.length)+'%</h3><p>'+t('Ошибки','Қателер')+' · '+(n-count)+' &nbsp; '+t('Пропущено','Жауапсыз')+' · '+(ids.length-n)+'</p><div class="row">'+btn('close',t('Закрыть','Жабу'))+(n>count?btn('retry',t('Повторить ошибки','Қайталау'),'reset','primary'):'')+(n<ids.length?btn('skip',t('К пропуску','Бос сұрақ')):'')+'</div>';pop.showModal();return
  }
  if(key==='skip'){pop.close();return jump(ids.findIndex(j=>!done(j)))}
- if(key==='retry'){pop.close();review(ids.filter(wrong))}
+ if(key==='retry'){pop.close();if(page==='mix'){const rows=ids.filter(wrong);rows.forEach(j=>{retry.add(j);seen.delete(j)});return jump(ids.indexOf(rows[0]))}review(ids.filter(wrong))}
 }
 $('#home').dataset.do='home'
 document.addEventListener('click',e=>{const el=e.target.closest('[data-do]');if(el)action(el.dataset.do)})
