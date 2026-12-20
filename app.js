@@ -57,7 +57,15 @@ function card(i){
 }
 function stats(){
  const n=ids.filter(done).length,checked=ids.every(i=>done(i)&&s.checked[i]),score=ids.filter(i=>done(i)&&ok(i)).length
- $('#stats').innerHTML='<div class="between"><strong>'+(page==='stars'?t('Избранное','Таңдаулы'):page==='errors'?t('Повтор ошибок','Қателермен жұмыс'):level(block(ids[0])))+'</strong><b>'+n+' / '+ids.length+'</b></div>'+bar(n,ids.length)+'<div class="numbers">'+ids.map((i,j)=>btn('jump'+j,i+1,'',(s.checked[i]&&done(i)?ok(i)?'good':'bad':done(i)?'chosen':'')+(j===pos?' now':''))).join('')+'</div>'+(checked?'<div class="score">'+t('Верно ','Дұрыс ')+score+' / '+ids.length+' · '+Math.round(score*100/ids.length)+'%</div>':'')
+ const panel=$('#stats'),previous=panel.querySelector('.bar')
+ const template=document.createElement('template')
+ template.innerHTML='<div class="between"><strong>'+(page==='stars'?t('Избранное','Таңдаулы'):page==='errors'?t('Повтор ошибок','Қателермен жұмыс'):level(block(ids[0])))+'</strong><b>'+n+' / '+ids.length+'</b></div>'+bar(n,ids.length)+'<div class="numbers">'+ids.map((i,j)=>btn('jump'+j,i+1,'',(s.checked[i]&&done(i)?ok(i)?'good':'bad':done(i)?'chosen':'')+(j===pos?' now':''))).join('')+'</div>'+(checked?'<div class="score">'+t('Верно ','Дұрыс ')+score+' / '+ids.length+' · '+Math.round(score*100/ids.length)+'%</div>':'')
+ const incoming=template.content.querySelector('.bar')
+ if(previous&&incoming){
+  previous.firstElementChild.style.width=incoming.firstElementChild.style.width
+  for(const child of [...panel.children])if(child!==previous)child.remove()
+  for(const child of [...template.content.children]){if(child===incoming)continue;if(child.classList.contains('between'))panel.insertBefore(child,previous);else panel.append(child)}
+ }else panel.replaceChildren(template.content)
 }
 function quiz(){
  view.innerHTML='<section class="work '+(s.list?'':'single')+'"><div class="between"><div class="row">'+btn('home',t('Уровни','Деңгейлер'),'grid')+icon('random','shuffle',t('Случайный вопрос','Кездейсоқ сұрақ'))+'</div><div class="row">'+btn('mode',s.list?t('Карточки','Карточкалар'):t('Список','Тізім'),s.list?'grid':'list')+icon('reset','reset',t('Сбросить ответы','Жауаптарды өшіру'))+'</div></div><div id="stats"></div><div id="cards">'+(s.list?ids:[ids[pos]]).map(card).join('')+'</div><nav>'+(!s.list&&pos?btn('back',t('Назад','Артқа')):'')+btn('check',t('Проверить','Тексеру'),'check')+btn('next',s.list?t('К пропуску','Бос сұрақ'):pos<ids.length-1?t('Далее','Келесі'):page==='level'&&ids.at(-1)<297?t('Следующий уровень','Келесі деңгей'):t('Уровни','Деңгейлер'),'','primary')+'</nav></section>'
