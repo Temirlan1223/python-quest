@@ -133,3 +133,25 @@ body{overflow-x:clip}#motion{font:600 13px system-ui;padding:10px;border-radius:
 .answer kbd{animation:none!important}
 
 #stats .bar i{animation:none!important;transition:none!important}
+
+
+/* Stable, compact quiz layout: long questions scroll inside the card. */
+.work.single{padding:6px 0 12px;overflow-anchor:none}
+.work.single #stats{padding:12px 16px;margin-top:10px}
+.work.single .numbers{margin-top:9px;gap:4px}
+.work.single .numbers button{min-width:28px;min-height:28px;font-size:.76rem}
+.work.single #cards{height:max(290px,calc(100dvh - 285px));min-height:0;margin-top:10px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable}
+.work.single #cards article{margin:0;padding:14px 18px}
+.work.single h3{margin:10px 0;font-size:1.15rem;line-height:1.35}
+.work.single .answer{min-height:43px;margin-top:6px;padding:7px 10px;gap:10px}
+.work.single kbd{width:26px;height:26px}
+.work.single nav{padding:9px 0}
+.work.single .pic img{max-height:220px;object-fit:contain}
+@media(max-width:680px){
+ .work.single #cards{height:max(260px,calc(100dvh - 320px))}
+ .work.single #stats{padding:10px}
+ .work.single #cards article{padding:12px}
+ .work.single h3{font-size:1rem}
+ .work.single .answer{font-size:.9rem;min-height:42px}
+ .work.single .numbers button{min-width:26px;min-height:26px}
+}

@@ -87,7 +87,7 @@ async function jump(n){
  }
  pos=n;s.at=ids[pos];render()
  if(s.list)$('#q'+s.at).scrollIntoView({block:'start',behavior:'instant'})
- else if(old)window.scrollTo({top:scrollYBefore,behavior:'instant'})
+ else if(old){window.scrollTo({top:scrollYBefore,behavior:'instant'});$('#cards').scrollTop=0}
  else window.scrollTo({top:0,behavior:'instant'})
  if(slide){
  const box=$('#cards')
