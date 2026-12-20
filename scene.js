@@ -1,5 +1,7 @@
 const cv=document.querySelector('#world'),c=cv.getContext('2d')
-const media=matchMedia('(prefers-reduced-motion: reduce)')
+export const media={get matches(){return localStorage.getItem('questMotion')==='off'||(innerWidth<=680&&matchMedia('(prefers-reduced-motion: reduce)').matches)}}
+window.addEventListener('questMotion',()=>{if(!media.matches&&!running){running=true;requestAnimationFrame(frame)}})
+let running=!media.matches
 let seed=42
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
 function box(x,y,w,h,color){
@@ -134,7 +136,7 @@ function draw(t){
 }
 let visible=true,last=-100
 new IntersectionObserver(entries=>visible=entries[0].isIntersecting).observe(cv)
-function frame(ms){
+function frame(ms){if(media.matches){running=false;return}
  if(visible&&ms-last>62){draw(ms/1000);last=ms}
  requestAnimationFrame(frame)
 }

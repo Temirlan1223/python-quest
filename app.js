@@ -1,4 +1,4 @@
-import './scene.js'
+import {media} from './scene.js?v=4'
 import q from './data.js?v=3'
 import {ico,pixel} from './icons.js'
 const $=s=>document.querySelector(s),view=$('#view'),pop=$('#popup')
@@ -32,7 +32,8 @@ function toast(msg){
 function header(){
  document.documentElement.lang=s.lang
  document.documentElement.dataset.theme=s.theme
- $('#tools').innerHTML=icon('sound',s.sound?'sound':'mute',t('Звук','Дыбыс'),s.sound?'on':'')+icon('theme',s.theme==='dark'?'sun':'moon',t('Сменить тему','Түсті өзгерту'))+'<div class="switch">'+btn('ru','РУС','',s.lang==='ru'?'on':'')+btn('kk','ҚАЗ','',s.lang==='kk'?'on':'')+'</div>'
+ document.documentElement.classList.toggle('still',media.matches)
+ $('#tools').innerHTML='<button id="motion" data-do="motion" aria-pressed="'+!media.matches+'">'+t('\u0410\u043d\u0438\u043c\u0430\u0446\u0438\u0438','\u0410\u043d\u0438\u043c\u0430\u0446\u0438\u044f')+' '+(media.matches?t('\u0412\u044b\u043a\u043b','\u04e8\u0448\u0456\u0440\u0443\u043b\u0456'):t('\u0412\u043a\u043b','\u049a\u043e\u0441\u0443\u043b\u044b'))+'</button>'+icon('sound',s.sound?'sound':'mute',t('Звук','Дыбыс'),s.sound?'on':'')+icon('theme',s.theme==='dark'?'sun':'moon',t('Сменить тему','Түсті өзгерту'))+'<div class="switch">'+btn('ru','РУС','',s.lang==='ru'?'on':'')+btn('kk','ҚАЗ','',s.lang==='kk'?'on':'')+'</div>'
 }
 function home(){
  const total=all.filter(done).length,errors=all.filter(wrong).length,stars=all.filter(i=>s.stars[i]).length
@@ -68,11 +69,23 @@ function render(){
  if(page==='home')home();else quiz()
  save()
 }
-function jump(n){
+async function jump(n){
+ const old=$('#cards')
+ const dir=n<pos?-1:1
+ const slide=old&&!s.list&&!media.matches&&n!==pos
+ if(slide){
+ sliding=true
+ await old.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX('+(-dir*Math.min(innerWidth*.14,128))+'px) scale(.97)'}],{duration:295,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{})
+ }
  pos=n;s.at=ids[pos];render()
  if(s.list)$('#q'+s.at).scrollIntoView({block:'start',behavior:'instant'})
  else if(matchMedia('(max-width: 680px)').matches)$('#cards').scrollIntoView({block:'start',behavior:'instant'})
  else scrollTo(0,0)
+ if(slide){
+ const box=$('#cards')
+ box.animate([{opacity:.05,transform:'translateX('+(dir*Math.min(innerWidth*.15,150))+'px) scale(.97)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.17,.8,.25,1)'})
+ setTimeout(()=>sliding=false,280)
+ }
 }
 function openSet(type,rows,i){
  if(!rows.length)return toast(type==='errors'?t('После проверки здесь появятся ошибки','Тексергеннен кейін қателер осында шығады'):t('Нажми на звезду у вопроса','Сұрақ жанындағы жұлдызды бас'))
@@ -85,7 +98,7 @@ function review(rows){
 }
 function start(i){openSet('level',subset(block(i)),i)}
 function confetti(){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(media.matches)return
  for(let i=0;i<42;i++){
  const e=document.createElement('i');e.className='spark';document.body.append(e)
  e.style.background=['#59efbb','#ffac5b','#bd96ff'][i%3]
@@ -97,7 +110,10 @@ function refresh(i){
  el.outerHTML=card(i)
  stats();save()
 }
+let sliding=false
 function action(id){
+ if(sliding)return
+ if(id==='motion'){localStorage.setItem('questMotion',media.matches?'on':'off');header();window.dispatchEvent(new Event('questMotion'));if(!media.matches)view.animate([{opacity:.2},{opacity:1}],400);return}
  const [key,a,b]=id.match(/[a-z]+|\d+/g),i=Number(a)
  if(key==='home'){retry.clear();page='home';render();scrollTo(0,0);return}
  if(key==='ru'||key==='kk'){s.lang=key;const old=$('#q'+s.at)?.getBoundingClientRect().top;render();if(s.list&&page!=='home')scrollBy(0,$('#q'+s.at).getBoundingClientRect().top-old);return}

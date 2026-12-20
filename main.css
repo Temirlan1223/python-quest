@@ -103,7 +103,7 @@ article,#stats{padding:15px;margin-top:12px}h3{font-size:1.1rem}.work .answer{fo
 .work .icon{padding:0}.work nav{justify-content:center}.work nav button{flex:auto;padding:0 6px}
 }
 @media(max-width:380px){#home{font-size:0}.level{align-items:flex-start;flex-direction:column}.level>div{width:100%}.progress button{padding:0 6px}.work button{padding:0 6px}.work button:not(.icon) svg{display:none}#intro{padding:22px 13px}#intro button{padding:0 10px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important} @media(max-width:680px){#motion{display:none}}
 @media(max-width:380px){
 .level{flex-wrap:nowrap}.level .bar{flex:none}
 #intro button{font-size:.83rem;padding:0 9px}
@@ -120,3 +120,5 @@ article,#stats{padding:15px;margin-top:12px}h3{font-size:1.1rem}.work .answer{fo
 }
 
 .answer-note{margin:12px 0 0;padding:12px 14px;border:1px solid currentColor;border-radius:12px;font-size:.9rem;line-height:1.55;opacity:.88}
+
+body{overflow-x:clip}#motion{font:600 13px system-ui;padding:10px;border-radius:12px;border:1px solid #829a9966;color:inherit;background:transparent;cursor:pointer}.work.single #cards article{animation:enter .42s ease-out}
