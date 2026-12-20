@@ -136,9 +136,14 @@ function action(id){
  if(key==='pick'){
  const first=!done(i);pos=ids.indexOf(i);s.at=i;retry.delete(i);s.answers[i]=+b
  if(page==='errors'&&ok(i))sound(true);else sound(false)
- refresh(i)
+ const current=$('#q'+i)
+ const next=document.createElement('template');next.innerHTML=card(i)
+ const fresh=next.content.firstElementChild
+ current.querySelectorAll('.answer').forEach((button,k)=>{const updated=fresh.querySelectorAll('.answer')[k];button.className=updated.className;button.setAttribute('aria-pressed',updated.getAttribute('aria-pressed'));if(button.innerHTML!==updated.innerHTML)button.innerHTML=updated.innerHTML})
+ const note=current.querySelector('.answer-note'),newNote=fresh.querySelector('.answer-note');if(note&&!newNote)note.remove();else if(!note&&newNote)current.append(newNote)
+ stats();save()
  const el=$('[data-do="'+id+'"]')
- el.classList.add('pop');el.focus({preventScroll:true})
+ el.focus({preventScroll:true})
  if(first&&ids.every(done))toast(t('Все ответы выбраны. Проверь результат!','Барлық жауап таңдалды. Тексер!'))
  return
  }

@@ -127,3 +127,7 @@ body{overflow-x:clip}#motion{font:600 13px system-ui;padding:10px;border-radius:
 .work.single #cards{animation:none}
 .work.single #cards article{animation:none}
 @media(max-width:680px){header .wrap{height:auto;min-height:72px;flex-wrap:wrap;padding-block:8px}#tools{flex-wrap:wrap}#motion{font-size:11px;padding:5px;min-height:32px}}
+
+/* Keep progress and answer selection steady during updates. */
+#stats .bar i{animation:none}
+.answer kbd{animation:none!important}
