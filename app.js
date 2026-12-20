@@ -45,11 +45,11 @@ function header(){
 }
 function home(){
  const total=all.filter(done).length,errors=all.filter(wrong).length,stars=all.filter(i=>s.stars[i]).length
- $('#intro').innerHTML='<div class="tag"><i></i>'+t('ТРЕНАЖЁР ПО PYTHON','PYTHON ЖАТТЫҒУЛАРЫ')+'</div><h1>Python <em>Quest</em></h1><p>'+t('298 вопросов · 12 уровней · 2 языка','298 сұрақ · 12 деңгей · 2 тіл')+'</p><div class="row">'+btn('start',total?t('Продолжить','Жалғастыру'):t('Начать','Бастау'),'play','primary')+btn('random',t('Случайный','Кездейсоқ'),'shuffle','glass')+'</div>'
+ $('#intro').innerHTML='<div class="tag"><i></i>'+t('ТРЕНАЖЁР ПО PYTHON','PYTHON ЖАТТЫҒУЛАРЫ')+'</div><h1>Python <em>Quest</em></h1><p>'+t('298 вопросов · 13 уровней · 2 языка','298 сұрақ · 13 деңгей · 2 тіл')+'</p><div class="row">'+btn('start',total?t('Продолжить','Жалғастыру'):t('Начать','Бастау'),'play','primary')+btn('random',t('Случайный','Кездейсоқ'),'shuffle','glass')+'</div>'
  view.innerHTML='<section class="progress"><div><div class="between"><strong>'+t('Мой прогресс','Менің нәтижем')+'</strong><b>'+total+' <small>/ 298</small></b></div>'+bar(total,298)+'</div><div class="row">'+btn('stars',t('Избранное','Таңдаулы')+' <span>'+stars+'</span>','star')+btn('errors',t('Ошибки','Қателер')+' <span>'+errors+'</span>','reset')+'</div></section><div class="between heading"><h2>'+t('Выбери уровень','Деңгейді таңда')+'</h2><small>'+t('По 25 вопросов','25 сұрақтан')+'</small></div><div class="levels">'+Array.from({length:12},(_,b)=>{
  const a=subset(b),n=a.filter(done).length
  return '<button data-do="level'+b+'" style="--delay:'+b*30+'ms" class="level '+(n===a.length?'complete':block(s.at)===b?'current':'')+'">'+pixel(b)+'<div><div class="between"><strong>'+level(b)+'</strong>'+(n===a.length?ico('check'):'')+'</div><div class="between"><small>№ '+range(a)+'</small><small>'+n+'/'+a.length+'</small></div></div>'+bar(n,a.length)+'</button>'
- }).join('')+'<button data-do="mix" class="level mix-level">'+pixel(11)+'<div><strong>'+level(12)+' ? '+t('????','??????')+'</strong><div><small>'+t('25 ????????? ????????','25 ????????? ?????')+'</small></div></div></button></div><footer>'+t('Прогресс сохраняется в этом браузере','Нәтиже осы браузерде сақталады')+'</footer>'
+ }).join('')+'<button data-do="mix" class="level mix-level">'+pixel(11)+'<div><strong>'+level(12)+' · '+t('Микс','Аралас')+'</strong><div><small>'+t('25 случайных вопросов','25 кездейсоқ сұрақ')+'</small></div></div></button></div><footer>'+t('Прогресс сохраняется в этом браузере','Нәтиже осы браузерде сақталады')+'</footer>'
 }
 function order(i){
  let v=s.seed+i*435991,a=[0,1,2,3,4]
@@ -67,7 +67,7 @@ function stats(){
  const n=ids.filter(done).length,checked=ids.every(i=>done(i)&&s.checked[i]),score=ids.filter(i=>done(i)&&ok(i)).length
  const panel=$('#stats'),previous=panel.querySelector('.bar')
  const template=document.createElement('template')
- template.innerHTML='<div class="between"><strong>'+(page==='mix'?level(12)+' ? '+t('????','??????'):page==='stars'?t('Избранное','Таңдаулы'):page==='errors'?t('Повтор ошибок','Қателермен жұмыс'):level(block(ids[0])))+'</strong><b>'+n+' / '+ids.length+'</b></div>'+bar(n,ids.length)+'<div class="numbers">'+ids.map((i,j)=>btn('jump'+j,i+1,'',(s.checked[i]&&done(i)?ok(i)?'good':'bad':done(i)?'chosen':'')+(j===pos?' now':''))).join('')+'</div>'+(checked?'<div class="score">'+t('Верно ','Дұрыс ')+score+' / '+ids.length+' · '+Math.round(score*100/ids.length)+'%</div>':'')
+ template.innerHTML='<div class="between"><strong>'+(page==='mix'?level(12)+' · '+t('Микс','Аралас'):page==='stars'?t('Избранное','Таңдаулы'):page==='errors'?t('Повтор ошибок','Қателермен жұмыс'):level(block(ids[0])))+'</strong><b>'+n+' / '+ids.length+'</b></div>'+bar(n,ids.length)+'<div class="numbers">'+ids.map((i,j)=>btn('jump'+j,i+1,'',(s.checked[i]&&done(i)?ok(i)?'good':'bad':done(i)?'chosen':'')+(j===pos?' now':''))).join('')+'</div>'+(checked?'<div class="score">'+t('Верно ','Дұрыс ')+score+' / '+ids.length+' · '+Math.round(score*100/ids.length)+'%</div>':'')
  const incoming=template.content.querySelector('.bar')
  if(previous&&incoming){
   previous.firstElementChild.style.width=incoming.firstElementChild.style.width
@@ -76,7 +76,7 @@ function stats(){
  }else panel.replaceChildren(template.content)
 }
 function quiz(){
- view.innerHTML='<section class="work '+(s.list?'':'single')+'"><div class="between"><div class="row">'+btn('home',t('Уровни','Деңгейлер'),'grid')+icon('random','shuffle',t('Случайный вопрос','Кездейсоқ сұрақ'))+'</div><div class="row">'+btn('mode',s.list?t('Карточки','Карточкалар'):t('Список','Тізім'),s.list?'grid':'list')+icon('reset','reset',t('Сбросить ответы','Жауаптарды өшіру'))+'</div></div><div id="stats"></div><div id="cards">'+(s.list?ids:[ids[pos]]).map(card).join('')+'</div><nav>'+(!s.list&&pos?btn('back',t('Назад','Артқа')):'')+btn('check',t('Проверить','Тексеру'),'check')+btn('next',s.list?t('К пропуску','Бос сұрақ'):pos<ids.length-1?t('Далее','Келесі'):page==='level'&&ids.at(-1)<297?t('Следующий уровень','Келесі деңгей'):t('Уровни','Деңгейлер'),'','primary')+'</nav></section>'
+ view.innerHTML='<section class="work '+(s.list?'':'single')+'"><div class="between"><div class="row">'+btn('home',t('Уровни','Деңгейлер'),'grid')+(page==='mix'?btn('mix',t('Обновить вопросы','Сұрақтарды жаңарту'),'shuffle','primary'):icon('random','shuffle',t('Случайный вопрос','Кездейсоқ сұрақ')))+'</div><div class="row">'+btn('mode',s.list?t('Карточки','Карточкалар'):t('Список','Тізім'),s.list?'grid':'list')+icon('reset','reset',t('Сбросить ответы','Жауаптарды өшіру'))+'</div></div><div id="stats"></div><div id="cards">'+(s.list?ids:[ids[pos]]).map(card).join('')+'</div><nav>'+(!s.list&&pos?btn('back',t('Назад','Артқа')):'')+btn('check',t('Проверить','Тексеру'),'check')+btn('next',s.list?t('К пропуску','Бос сұрақ'):pos<ids.length-1?t('Далее','Келесі'):page==='level'&&ids.at(-1)<297?t('Следующий уровень','Келесі деңгей'):t('Уровни','Деңгейлер'),'','primary')+'</nav></section>'
  stats()
 }
 function render(){
