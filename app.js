@@ -78,7 +78,7 @@ function render(){
  save()
 }
 async function jump(n){
- const old=$('#cards')
+ const old=$('#cards'),scrollYBefore=window.scrollY
  const dir=n<pos?-1:1
  const slide=old&&!s.list&&!media.matches&&n!==pos
  if(slide){
@@ -87,8 +87,8 @@ async function jump(n){
  }
  pos=n;s.at=ids[pos];render()
  if(s.list)$('#q'+s.at).scrollIntoView({block:'start',behavior:'instant'})
- else if(matchMedia('(max-width: 680px)').matches)$('#cards').scrollIntoView({block:'start',behavior:'instant'})
- else scrollTo(0,0)
+ else if(old)window.scrollTo({top:scrollYBefore,behavior:'instant'})
+ else window.scrollTo({top:0,behavior:'instant'})
  if(slide){
  const box=$('#cards')
  box.animate([{opacity:.05,transform:'translateX('+(dir*Math.min(innerWidth*.15,150))+'px) scale(.97)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.17,.8,.25,1)'})
